@@ -1,0 +1,27 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Audio datasets, models, and intermediate artifacts (never commit game assets or checkpoints)
+*.ogg
+*.wav
+*.flac
+*.mp3
+*.zip
+*.pth
+*.ckpt
+*.onnx
+*.index
+_work/
+_out/
+_models/
+Kiriko/
+Widowmaker/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

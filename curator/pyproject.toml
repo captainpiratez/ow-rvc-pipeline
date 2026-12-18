@@ -1,0 +1,29 @@
+[project]
+name = "ow-rvc-curator"
+version = "0.1.0"
+description = "Automated Overwatch .ogg dataset curation and dereverb pipeline for Applio RVC v2"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.5.1",
+    "torchaudio==2.5.1",
+    "numpy>=1.26,<2.0",
+    "scipy>=1.13",
+    "soundfile>=0.12",
+    "librosa>=0.10",
+    "pyloudnorm>=0.1.1",
+    "silero-vad>=5.1",
+    "speechbrain>=1.0.2",
+    "audio-separator[gpu]>=0.28",
+    "praat-parselmouth>=0.4.4",
+    "huggingface-hub>=0.25",
+    "tqdm>=4.66",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchaudio = { index = "pytorch-cu124" }
