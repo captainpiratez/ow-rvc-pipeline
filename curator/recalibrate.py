@@ -116,5 +116,15 @@ def recalibrate(
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--work", required=True)
+    p.add_argument("--default-utmos-review", type=float, default=2.55)
+    p.add_argument("--default-ecapa-review", type=float, default=0.38)
+    p.add_argument("--skin-utmos-review", type=float, default=3.05)
+    p.add_argument("--reverb-review", type=float, default=3.0)
     args = p.parse_args()
-    recalibrate(Path(args.work))
+    recalibrate(
+        Path(args.work),
+        default_utmos_review=args.default_utmos_review,
+        default_ecapa_review=args.default_ecapa_review,
+        skin_utmos_review=args.skin_utmos_review,
+        reverb_review=args.reverb_review,
+    )

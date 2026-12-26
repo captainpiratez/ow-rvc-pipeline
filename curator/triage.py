@@ -109,11 +109,15 @@ class ClipRecord:
     dry_wav: str = ""
 
 
-def parse_metadata(ogg_path: Path, root: Path, hero: str) -> ClipRecord:
+def parse_metadata(ogg_path: Path, root: Path, hero: str, flat_layout: bool = False) -> ClipRecord:
     rel = ogg_path.relative_to(root)
     parts = rel.parts
-    skin = parts[0] if len(parts) >= 2 else "Default"
-    category = parts[1] if len(parts) >= 3 else ""
+    if flat_layout:
+        skin = "Default"
+        category = "/".join(parts[:-1]) if len(parts) >= 2 else ""
+    else:
+        skin = parts[0] if len(parts) >= 2 else "Default"
+        category = parts[1] if len(parts) >= 3 else ""
     stem = ogg_path.stem
 
     if "-" in stem:
@@ -148,7 +152,8 @@ def parse_metadata(ogg_path: Path, root: Path, hero: str) -> ClipRecord:
 
 
 def gate1_metadata(rec: ClipRecord) -> None:
-    if any(k.lower() in rec.category.lower() for k in JUNK_CATEGORY_KEYWORDS):
+    top_cat = rec.category.split("/", 1)[0].lower() if rec.category else ""
+    if any(k.lower() in rec.category.lower() for k in JUNK_CATEGORY_KEYWORDS) or top_cat == "melee":
         rec.decision = "REJECT"
         rec.reason = "junk_category"
         return
@@ -186,9 +191,9 @@ def load_audio_mono_48k(path: Path) -> np.ndarray:
     return mono
 
 
-def highpass_70hz(x: np.ndarray, sr: int = TARGET_SR) -> np.ndarray:
+def highpass_70hz(x: np.ndarray, sr: int = TARGET_SR, cutoff_hz: float = 70.0) -> np.ndarray:
     x = x - float(np.mean(x))
-    sos = butter(4, 70.0, btype="highpass", fs=sr, output="sos")
+    sos = butter(4, cutoff_hz, btype="highpass", fs=sr, output="sos")
     return sosfiltfilt(sos, x).astype(np.float32)
 
 
@@ -225,6 +230,7 @@ def run_gate2_dsp_vad(
     min_raw_s: float = 0.70,
     min_voiced_s: float = 0.55,
     min_rms_db: float = -42.0,
+    hpf_hz: float = 70.0,
 ) -> None:
     from silero_vad import get_speech_timestamps, load_silero_vad
 
@@ -243,7 +249,7 @@ def run_gate2_dsp_vad(
             rec.reason = "too_short_raw"
             continue
 
-        x = highpass_70hz(x, TARGET_SR)
+        x = highpass_70hz(x, TARGET_SR, cutoff_hz=hpf_hz)
         rec.peak_db = float(20.0 * math.log10(max(float(np.max(np.abs(x))), 1e-8)))
 
         if is_clipped(x) and not rec.is_protected:
@@ -649,6 +655,7 @@ def main() -> None:
     parser.add_argument("--utmos-review", type=float, default=3.0)
     parser.add_argument("--reverb-delta-review", type=float, default=3.5)
     parser.add_argument("--reverb-delta-reject", type=float, default=6.5)
+    parser.add_argument("--hpf-hz", type=float, default=70.0, help="High-pass filter cutoff in Hz (e.g., 70 female, 55 male)")
     args = parser.parse_args()
 
     input_dir = Path(args.input)
@@ -658,14 +665,15 @@ def main() -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Running Stage 1 Triage for [{args.hero}] on device={device}")
+    flat_layout = not (input_dir / "Default").is_dir()
+    print(f"Running Stage 1 Triage for [{args.hero}] on device={device} (flat_layout={flat_layout}, hpf_hz={args.hpf_hz})")
 
     ogg_files = sorted(input_dir.rglob("*.ogg"))
     if not ogg_files:
         print(f"No .ogg files found in {input_dir}", file=sys.stderr)
         sys.exit(1)
 
-    records = [parse_metadata(p, input_dir, args.hero) for p in ogg_files]
+    records = [parse_metadata(p, input_dir, args.hero, flat_layout=flat_layout) for p in ogg_files]
 
     print(f"[Gate 1] Metadata & stimulus category filter ({len(records)} files)...")
     for r in records:
@@ -673,7 +681,7 @@ def main() -> None:
     kept_g1 = sum(1 for r in records if r.decision == "KEEP")
     print(f"  Passed Gate 1: {kept_g1}/{len(records)}")
 
-    run_gate2_dsp_vad(records, work_dir / "stage2_wav")
+    run_gate2_dsp_vad(records, work_dir / "stage2_wav", hpf_hz=args.hpf_hz)
 
     ecapa_stats = run_gate3_ecapa(
         records,

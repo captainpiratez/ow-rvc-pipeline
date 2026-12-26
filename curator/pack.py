@@ -62,7 +62,7 @@ def normalize_lufs(x: np.ndarray, meter: pyln.Meter, target_lufs: float = TARGET
 
 def extract_f0_values(x: np.ndarray, sr: int = TARGET_SR) -> np.ndarray:
     snd = parselmouth.Sound(x.astype(np.float64), sampling_frequency=sr)
-    pitch = snd.to_pitch(time_step=0.01, pitch_floor=75.0, pitch_ceiling=900.0)
+    pitch = snd.to_pitch(time_step=0.01, pitch_floor=55.0, pitch_ceiling=900.0)
     vals = pitch.selected_array["frequency"]
     return vals[vals > 0]
 

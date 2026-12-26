@@ -12,6 +12,7 @@ Designed as a zero-friction training companion to `AI-Cover-Engine.ipynb` (`IAHi
 | :--- | :--- | :--- |
 | **Widowmaker** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/captainpiratez/ow-rvc-pipeline/blob/main/colab/Widowmaker-Train.ipynb) | `300` epochs (save every `20`), `batch_size=8`, `protect=0.40`, `index_rate=0.70`, `volume_envelope=0.78` |
 | **Kiriko** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/captainpiratez/ow-rvc-pipeline/blob/main/colab/Kiriko-Train.ipynb) | `260` epochs (save every `20`), `batch_size=8`, `protect=0.33`, `index_rate=0.72`, `volume_envelope=0.80` |
+| **Hudson** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/captainpiratez/ow-rvc-pipeline/blob/main/colab/Hudson-Train.ipynb) | `300` epochs (save every `20`), `batch_size=8`, `TITAN` 48kHz default, `protect=0.35`, `index_rate=0.72`, `volume_envelope=0.80` |
 
 Each notebook supports a **3-way 48kHz HiFi-GAN pretrained bake-off** inside a single A100 session (~10 min per run):
 1. **`RIN_E3`** (`MUSTAR/RIN_E3`) — Ultra-crisp English diction & bright upper register.
